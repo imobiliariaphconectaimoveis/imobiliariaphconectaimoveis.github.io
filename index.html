@@ -35,6 +35,37 @@
   <button id="abrir" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 <main id="conteudo">
+<style>
+.natal{background:#4a0f14;color:#fbf1e0;border:0!important}
+.natal summary{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px max(5vw,16px);color:#fbf1e0;font:600 16px/1.35 Montserrat,sans-serif;list-style:none}
+.natal summary::-webkit-details-marker{display:none}
+.natal summary img{width:56px;height:56px;border-radius:50%;flex:none}
+.natal summary span{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+.natal summary b{font:600 20px/1.2 "Playfair Display",Georgia,serif;color:var(--claro)}
+.natal summary u{text-underline-offset:4px}
+.natal .fecha,.natal[open] .abre-m{display:none}.natal[open] .fecha{display:inline}
+.natal>div{display:grid;grid-template-columns:minmax(0,300px) minmax(0,480px);justify-content:center;align-items:center;gap:24px 48px;padding:12px max(5vw,16px) 40px}
+.natal video{width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+.natal h2{font-size:clamp(28px,3.4vw,42px);color:var(--claro)}
+.natal p{color:#fbf1e0!important;padding:0!important;margin-top:14px;font-size:17px}
+@media(max-width:700px){.natal summary{justify-content:flex-start}.natal>div{grid-template-columns:minmax(0,300px)}}
+</style>
+<details class="natal" id="natal">
+  <summary><img src="img/natal-ph.webp" alt="" width="56" height="56"><span><b>Feliz Natal e um próspero Ano Novo</b><u class="abre-m">Ouvir a mensagem</u><u class="fecha">Fechar</u></span></summary>
+  <div>
+    <video src="img/natal.mp4" poster="img/natal.webp" controls playsinline preload="none" aria-label="Mensagem de Natal de Paulo Henrique Rodrigues"></video>
+    <div>
+      <h2>Feliz Natal e um próspero Ano Novo</h2>
+      <p>Neste Natal, lembramos o que é verdadeiro: o nascimento de Cristo. O amor que Deus colocou em cada lar.</p>
+      <p>É tempo de família reunida, de mesa cheia, e de abraços que aquecem a alma.</p>
+      <p>Que esse sentimento floresça na sua casa, hoje, e em todos os dias do ano novo.</p>
+      <p>Feliz Natal, e próspero Ano Novo! E conte com a PH Conecta Imóveis, pra encontrar o lar da sua família.</p>
+      <p><b>Paulo Henrique Rodrigues</b></p>
+      <div class="acoes"><a class="bt ouro" href="https://wa.me/?text=%F0%9F%8E%84%20Feliz%20Natal%21%20Ou%C3%A7a%20esta%20mensagem%20de%20Natal%20do%20Paulo%20Henrique%2C%20da%20PH%20Conecta%20Im%C3%B3veis%3A%20https%3A//www.phconectaimoveis.com/natal.html" target="_blank" rel="noopener">Enviar para quem eu amo</a></div>
+    </div>
+  </div>
+</details>
+<script>(function(){var n=document.getElementById('natal'),v=n.querySelector('video');if(Date.now()>Date.parse('2027-01-02T00:00:00-03:00')){n.remove();return}if(location.hash==='#natal')n.open=true;n.addEventListener('toggle',function(){if(n.open){var r=v.play();if(r)r.catch(function(){})}else v.pause()})})()</script>
 <section class="abre" id="inicio">
   <video id="filme" data-src="img/tocantins.mp4" poster="img/tocantins.webp" muted loop playsinline preload="none" aria-label="Cachoeira, dunas, fervedouro e serra do Jalapão"></video>
   <div>

@@ -93,7 +93,7 @@ const antiga = ler('ferramentas/textos-inicio.html'), bloco = n => antiga.match(
 pagina({ arq: 'index.html', attr: 'data-inicio="1"', titulo: 'PH Conecta Imóveis | Imobiliária em Porto Nacional, TO', desc: 'Casas, lotes, chácaras, fazendas e aluguel em Porto Nacional, Palmas e no Tocantins. Veja o vídeo de cada imóvel e fale com Paulo Henrique Rodrigues, CRECI-TO 5253.',
   extra: '<meta name="claude:search" content="Site de uma imobiliária do Tocantins com vitrine de imóveis em fileiras, capas de vídeo, busca, página por imóvel, avaliação e utilidade pública.">\n',
   dados: [{ '@context': 'https://schema.org', ...agente }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'PH Conecta Imóveis', url: SITE, inLanguage: 'pt-BR' }],
-  corpo: `<section class="abre" id="inicio">
+  corpo: ler('ferramentas/natal.html') + `<section class="abre" id="inicio">
   <video id="filme" data-src="img/tocantins.mp4" poster="img/tocantins.webp" muted loop playsinline preload="none" aria-label="Cachoeira, dunas, fervedouro e serra do Jalapão"></video>
   <div>
     <h1>O lugar certo já está esperando por você</h1>
