@@ -95,25 +95,24 @@ if (P) {
 $$('form.f').forEach(f => {
   const s = f.querySelector('.pronta'), isca = document.createElement('input');
   isca.name = 'site2'; isca.tabIndex = -1; isca.autocomplete = 'off'; isca.setAttribute('aria-hidden', 'true'); isca.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;border:0'; f.append(isca);
-  let vez = 0;
+  let enviado = '';
   f.onsubmit = async e => {
     e.preventDefault();
-    const eu = ++vez, campos = [...new FormData(f)].filter(([k, v]) => k !== 'site2' && String(v).trim()).map(([k, v]) => [k, String(v).trim()]);
+    const campos = [...new FormData(f)].filter(([k, v]) => k !== 'site2' && String(v).trim()).map(([k, v]) => [k, String(v).trim()]);
     const url = zap(comOrigem(f.dataset.abre + '\n\n' + campos.map(([k, v]) => `${k}: ${v}`).join('\n'))), a = document.createElement('a'), p = document.createElement('p');
     a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt ouro'; a.textContent = 'Continuar no WhatsApp';
     const soZap = 'Falta um passo: toque no botão e envie a mensagem no WhatsApp, para o pedido chegar até mim.';
-    p.textContent = PH.leads ? 'Enviando seu pedido...' : soZap; s.replaceChildren(p, a);
+    p.textContent = soZap; s.replaceChildren(p, a);
     window.open(url, '_blank', 'noopener'); evento('formulario_whatsapp', { formulario: f.dataset.nome });
-    if (!PH.leads) return;
-    let ok = null;
-    try {
-      const r = await fetch(PH.leads, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ formulario: f.dataset.nome, campos, origem: campanha, pagina: location.pathname, site2: isca.value }) });
-      ok = await r.json();
-    } catch {}
-    if (eu !== vez) return;
-    p.textContent = ok && ok.ok ? `Recebi seu pedido${ok.protocolo ? `, número ${ok.protocolo}` : ''}. Vou chamar você no WhatsApp. Se quiser adiantar a conversa, toque no botão:` : soZap;
+    if (!PH.leads || isca.value) return;
+    /* Cópia do pedido na planilha. O Google não confirma o recebimento ao site, por isso o texto acima continua pedindo o WhatsApp. */
+    const valor = n => campos.find(([k]) => k === n)?.[1] || '', limpo = v => (/^[=+\-@]/.test(v) ? ' ' + v : v).slice(0, 3000), corpo = new URLSearchParams();
+    const linha = { Tipo: f.dataset.nome, Nome: valor('Nome'), WhatsApp: valor('WhatsApp'), Pedido: campos.filter(([k]) => k !== 'Nome' && k !== 'WhatsApp').map(([k, v]) => k + ': ' + v).join('\n'), Origem: [campanha].flat().filter(Boolean).map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '), 'Página': location.pathname };
+    const chave = JSON.stringify(linha); if (chave === enviado) return; enviado = chave;
+    for (const [n, v] of Object.entries(linha)) if (v && PH.leadsCampos[n]) corpo.set('entry.' + PH.leadsCampos[n], limpo(v));
+    try { await fetch(PH.leads, { method: 'POST', mode: 'no-cors', keepalive: true, body: corpo }); } catch { enviado = ''; }
   };
-  f.addEventListener('input', () => { vez++; s.replaceChildren(); });
+  f.addEventListener('input', () => { s.replaceChildren(); });
 });
 if ($('p-perfil')) {
   const portas = { corretor: 'Corretor de imóveis', imobiliaria: 'Imobiliária', incorporadora: 'Incorporadora', construtora: 'Construtora', indicador: 'Indicador de clientes', anunciar: 'Empresa que quer anunciar' };
@@ -178,15 +177,42 @@ if (filme) {
 pintar();
 if (PH.email) $$('[data-email]').forEach(e => { const a = document.createElement('a'); a.href = 'mailto:' + PH.email; a.textContent = PH.email; e.append(a); e.hidden = false; });
 
+/* Contador de visitas reais: soma no robô do Google, no máximo uma vez a cada 24 horas por navegador.
+   Só conta quem permitiu a medição. O bloco só aparece quando o total real chega ao mínimo de dados.js. */
+const mostrarVisitas = total => {
+  const c = $('visitas'); if (!c || !Number.isInteger(total) || total < (PH.contador?.minimo ?? 1000)) return;
+  const n = c.querySelector('b'), texto = total.toLocaleString('pt-BR');
+  c.querySelector('.so-leitor').textContent = texto; n.textContent = texto; c.hidden = false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const olho = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; olho.disconnect();
+    const t0 = performance.now(), passo = t => { const x = Math.min(1, Math.max(0, (t - t0) / 1600)); n.textContent = Math.round(total * (1 - Math.pow(1 - x, 3))).toLocaleString('pt-BR'); if (x < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }, { threshold: .4 });
+  olho.observe(c);
+};
+const visitar = async permitiu => {
+  if (!PH.leads || !PH.contador) return;
+  const agora = Date.now(), ultima = Number(guarda.ler('ph-visita', 0)), conta = permitiu && !navigator.webdriver && !(ultima <= agora && agora - ultima < 864e5);
+  if (!conta && !$('visitas')) return;
+  try {
+    if (conta) { guarda.por('ph-visita', agora); if (guarda.ler('ph-visita', 0) !== agora) return; } // sem memória no navegador, não conta
+    const r = await (await fetch(PH.leads, conta ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"visita":1}' } : {})).json();
+    if (conta && !r.ok) guarda.por('ph-visita', 0);
+    mostrarVisitas(r.visitas);
+  } catch { if (conta) guarda.por('ph-visita', 0); }
+};
+
 /* Medição de visitas: só no domínio oficial e com permissão */
 if (noAr) {
   const medir = () => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-YEHW1Y035Z'; document.head.append(s); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', 'G-YEHW1Y035Z'); if (P) evento('ver_imovel', { imovel: P }); };
   const r = guarda.ler('ph-medicao', null);
+  setTimeout(() => visitar(r === true), 1500);
   if (r === true) medir();
   else if (r === null) {
     const c = document.createElement('div'); c.id = 'cookies'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Contagem de visitas');
     c.innerHTML = `<span>Posso contar sua visita? <a href="${base}privacidade.html">Saiba mais</a></span><button data-r="0">Não</button><button data-r="1">Pode</button>`;
-    c.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { const s = b.dataset.r === '1'; guarda.por('ph-medicao', s); if (s) medir(); c.remove(); } };
+    c.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { const s = b.dataset.r === '1'; guarda.por('ph-medicao', s); if (s) { medir(); visitar(true); } c.remove(); } };
     document.body.append(c);
   }
   if ($('rever')) $('rever').onclick = () => { try { localStorage.removeItem('ph-medicao'); } catch {} location.reload(); };
