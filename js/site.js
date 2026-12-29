@@ -24,6 +24,7 @@ PH.imoveis = PH.imoveis.filter(i => !['vendido', 'alugado', 'inativo'].includes(
 PH.imoveis.forEach(i => { if (i.ate && new Date() > new Date(i.ate + 'T23:59:59')) { i.valor = i.depois; i.num = 0; i.venceu = 1; } });
 $$('[data-valor]').forEach(e => { const i = PH.imoveis.find(x => x.id === e.dataset.valor); if (i) e.textContent = i.valor; });
 $$('[data-ate]').forEach(e => { if (new Date() > new Date(e.dataset.ate + 'T23:59:59')) e.remove(); });
+$$('[data-publicidade]').forEach(p => { if (!p.querySelector('[data-anuncio]')) p.remove(); });
 $$('.cp').forEach(c => { if (!PH.imoveis.some(i => i.id === c.dataset.im)) c.remove(); });
 
 /* Minha lista */
@@ -90,20 +91,37 @@ if (P) {
   };
 }
 
-/* Formulários: um toque abre o WhatsApp com tudo escrito */
+/* Formulários: gravam o pedido na planilha do PH e abrem o WhatsApp com tudo escrito */
 $$('form.f').forEach(f => {
-  const s = f.querySelector('.pronta');
-  f.onsubmit = e => {
+  const s = f.querySelector('.pronta'), isca = document.createElement('input');
+  isca.name = 'site2'; isca.tabIndex = -1; isca.autocomplete = 'off'; isca.setAttribute('aria-hidden', 'true'); isca.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;border:0'; f.append(isca);
+  let vez = 0;
+  f.onsubmit = async e => {
     e.preventDefault();
-    const linhas = [...new FormData(f)].filter(([, v]) => String(v).trim()).map(([k, v]) => `${k}: ${String(v).trim()}`);
-    const url = zap(comOrigem(f.dataset.abre + '\n\n' + linhas.join('\n'))), a = document.createElement('a'), p = document.createElement('p');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt ouro'; a.textContent = 'Abrir o WhatsApp';
-    p.textContent = 'Sua mensagem está pronta no WhatsApp. Ela só chega até mim quando você tocar em enviar. Se o WhatsApp não abriu, use o botão:'; s.replaceChildren(p, a);
+    const eu = ++vez, campos = [...new FormData(f)].filter(([k, v]) => k !== 'site2' && String(v).trim()).map(([k, v]) => [k, String(v).trim()]);
+    const url = zap(comOrigem(f.dataset.abre + '\n\n' + campos.map(([k, v]) => `${k}: ${v}`).join('\n'))), a = document.createElement('a'), p = document.createElement('p');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt ouro'; a.textContent = 'Continuar no WhatsApp';
+    const soZap = 'Falta um passo: toque no botão e envie a mensagem no WhatsApp, para o pedido chegar até mim.';
+    p.textContent = PH.leads ? 'Enviando seu pedido...' : soZap; s.replaceChildren(p, a);
     window.open(url, '_blank', 'noopener'); evento('formulario_whatsapp', { formulario: f.dataset.nome });
+    if (!PH.leads) return;
+    let ok = null;
+    try {
+      const r = await fetch(PH.leads, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ formulario: f.dataset.nome, campos, origem: campanha, pagina: location.pathname, site2: isca.value }) });
+      ok = await r.json();
+    } catch {}
+    if (eu !== vez) return;
+    p.textContent = ok && ok.ok ? `Recebi seu pedido${ok.protocolo ? `, número ${ok.protocolo}` : ''}. Vou chamar você no WhatsApp. Se quiser adiantar a conversa, toque no botão:` : soZap;
   };
-  f.addEventListener('input', () => s.replaceChildren());
+  f.addEventListener('input', () => { vez++; s.replaceChildren(); });
 });
-if ($('p-perfil')) $('p-perfil').onchange = () => { const c = /Corretor|Imobiliária/.test($('p-perfil').value); $('p-creci').hidden = !c; $('p-creci').querySelector('input').disabled = !c; };
+if ($('p-perfil')) {
+  const portas = { corretor: 'Corretor de imóveis', imobiliaria: 'Imobiliária', incorporadora: 'Incorporadora', construtora: 'Construtora', indicador: 'Indicador de clientes', anunciar: 'Empresa que quer anunciar' };
+  const ver = () => { const c = /Corretor|Imobiliária/.test($('p-perfil').value); $('p-creci').hidden = !c; $('p-creci').querySelector('input').disabled = !c; };
+  const abrir = busca => { const v = portas[new URLSearchParams(busca).get('perfil')]; if (v) $('p-perfil').value = v; ver(); };
+  $('p-perfil').onchange = ver; abrir(location.search);
+  $$('a[href^="?perfil="]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); abrir(new URL(a.href).search); $('cadastro').scrollIntoView(); $('p-perfil').focus({ preventScroll: true }); evento('porta_parceiro', { perfil: $('p-perfil').value }); }));
+}
 if ($('c-local')) $('c-local').onclick = () => {
   const i = $('c-mapa'), s = $('c-mapa-aviso'), falhou = () => { s.textContent = 'Não consegui pegar a localização. Sem problema: envie pelo WhatsApp.'; };
   if (!navigator.geolocation) return falhou(); s.textContent = 'Buscando...';
@@ -111,13 +129,6 @@ if ($('c-local')) $('c-local').onclick = () => {
 };
 
 /* Contas */
-if ($('s-valor')) {
-  const parcela = () => {
-    const v = num($('s-valor').value) - num($('s-entrada').value || 0), n = num($('s-anos').value) * 12, a = num($('s-juros').value) / 100, i = Math.pow(1 + a, 1 / 12) - 1, p = i ? v * i / (1 - Math.pow(1 + i, -n)) : v / n;
-    $('s-sai').textContent = v > 0 && n > 0 && a >= 0 && $('s-juros').value.trim() && isFinite(p) ? 'R$ ' + br(Math.round(p), 0) + ' por mês' : 'Confira os valores';
-  };
-  ['s-valor', 's-entrada', 's-anos', 's-juros'].forEach(k => $(k).oninput = parcela); parcela();
-}
 if ($('alq')) { const c = () => { const n = num($('alq').value); $('ha').textContent = n > 0 ? br(n * +$('alq-tipo').value) + ' hectares' : 'Digite a área'; }; $('alq').oninput = $('alq-tipo').onchange = c; c(); }
 
 /* Clima: dados reais do MET Norway. Sem resposta, avisa e indica o INMET */
@@ -153,7 +164,7 @@ $('abrir').onclick = () => { const on = $('menu').classList.toggle('on'); $('abr
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('on')) { $('abrir').click(); $('abrir').focus(); } });
 $('menu').onclick = e => { if (e.target.closest('a')) { $('menu').classList.remove('on'); $('abrir').setAttribute('aria-expanded', false); } };
 $$('[data-zap]').forEach(a => { a.href = zap(comOrigem(a.dataset.zap)); a.target = '_blank'; a.rel = 'noopener'; });
-document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (a.href.includes('wa.me/')) evento('clique_whatsapp', { pagina: location.pathname }); else if (a.href.includes('whatsapp.com/channel')) evento('clique_canal', { canal: a.href }); });
+document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (a.dataset.anuncio) evento('clique_anunciante', { empresa: a.dataset.anuncio }); else if ('caixa' in a.dataset) evento('clique_simulador_caixa'); else if (a.href.includes('wa.me/')) evento('clique_whatsapp', { pagina: location.pathname }); else if (a.href.includes('whatsapp.com/channel')) evento('clique_canal', { canal: a.href }); });
 $$('.filmes video').forEach(v => v.onplay = () => $$('.filmes video').forEach(o => o !== v && o.pause()));
 const filme = $('filme');
 if (filme) {
