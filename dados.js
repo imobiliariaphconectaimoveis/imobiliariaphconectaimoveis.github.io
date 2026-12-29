@@ -15,6 +15,7 @@
    { tipo: 'audio', nome: 'Nome', cidade: 'Cidade', texto: 'Resumo', arquivo: 'depoimentos/nome.mp3' } */
 window.PH = {
   whatsapp: '5563984659005',
+  leads: '', // endereço do robô que grava os formulários na planilha (termina em /exec)
   instagram: 'https://www.instagram.com/imobiliaria_ph_conecta_imoveis/',
   email: '', // escreva aqui o e-mail que deve aparecer no Contato e na Privacidade
   imoveis: [
@@ -75,6 +76,10 @@ window.PH = {
       itens: ['Quarto e sala', 'Cozinha com balcão americano', 'Lavanderia e área de serviço', 'Varanda coberta', 'Uma unidade anunciada', 'Confirme a disponibilidade'] }
   ],
   depoimentos: [],
+
+  /* Publicidade paga ou parceria: só entra com contrato assinado. Sai do site sozinha depois da data "ate".
+     { nome: 'Empresa', servico: 'O que ela faz, sem promessa', cidade: 'Porto Nacional', link: 'https://...', ate: '2027-03-31' } */
+  anunciantes: [],
 
   /* Notícias: resumo escrito por você, com fonte, data e link para a matéria original.
      { titulo: 'Título', resumo: 'Duas linhas, com as suas palavras', fonte: 'Nome do veículo', data: '2026-12-23', tema: 'Porto Nacional', link: 'https://...' } */
