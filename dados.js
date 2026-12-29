@@ -89,10 +89,11 @@ window.PH = {
      { titulo: 'Título', resumo: 'Duas linhas, com as suas palavras', fonte: 'Nome do veículo', data: '2026-12-23', tema: 'Porto Nacional', link: 'https://...' } */
   noticias: [],
 
+  /* imagem: nome do arquivo em img/canais, igual à foto do canal no WhatsApp */
   canais: [
-    { nome: 'Porto Notícia News', tema: 'Notícias da região', texto: 'Informações de Porto Nacional e região.', link: 'https://whatsapp.com/channel/0029VayU2R2EawdxCAvslV0T' },
-    { nome: 'TOCANTINS RURAL', tema: 'Campo e agronegócio', texto: 'Fazendas, chácaras e sítios no Tocantins.', link: 'https://whatsapp.com/channel/0029Vb7OFRRDJ6GvOKhARY2y' },
-    { nome: 'OLX TOCANTINS', tema: 'Classificados', texto: 'Compra, venda e troca. Canal independente, sem vínculo com a empresa OLX.', link: 'https://whatsapp.com/channel/0029VbEFYuI1iUxaRKqb6Z38' },
-    { nome: 'ALUGUÉIS PORTO NACIONAL', tema: 'Locação', texto: 'Kitnets, casas e apartamentos para alugar.', link: 'https://whatsapp.com/channel/0029VbCNciaJf05h0G0z0J1j' }
+    { nome: 'Porto Notícia News', imagem: 'porto-noticia', tema: 'Notícias da região', texto: 'Informações de Porto Nacional e região.', link: 'https://whatsapp.com/channel/0029VayU2R2EawdxCAvslV0T' },
+    { nome: 'TOCANTINS RURAL', imagem: 'tocantins-rural', tema: 'Campo e agronegócio', texto: 'Fazendas, chácaras e sítios no Tocantins.', link: 'https://whatsapp.com/channel/0029Vb7OFRRDJ6GvOKhARY2y' },
+    { nome: 'OLX TOCANTINS', imagem: 'olx-tocantins', tema: 'Classificados', texto: 'Compra, venda e troca. Canal independente, sem vínculo com a empresa OLX.', link: 'https://whatsapp.com/channel/0029VbEFYuI1iUxaRKqb6Z38' },
+    { nome: 'ALUGUÉIS PORTO NACIONAL', imagem: 'alugueis-porto', tema: 'Locação', texto: 'Kitnets, casas e apartamentos para alugar.', link: 'https://whatsapp.com/channel/0029VbCNciaJf05h0G0z0J1j' }
   ]
 };
