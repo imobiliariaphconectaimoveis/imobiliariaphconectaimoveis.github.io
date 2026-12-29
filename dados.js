@@ -15,7 +15,8 @@
    { tipo: 'audio', nome: 'Nome', cidade: 'Cidade', texto: 'Resumo', arquivo: 'depoimentos/nome.mp3' } */
 window.PH = {
   whatsapp: '5563984659005',
-  leads: '', // endereço do robô que grava os formulários na planilha (termina em /exec)
+  leads: 'https://docs.google.com/forms/d/e/1FAIpQLSfBG6utYOCx4fAPQn8AIhiHBi7ZYat9QwYi2FPwn6TN20sxow/formResponse', // endereço do Formulário Google que grava os pedidos na planilha (termina em /formResponse)
+  leadsCampos: {'Tipo':313538295,'Nome':157645976,'WhatsApp':2117711264,'Pedido':1515191547,'Origem':2131231431,'Página':308756608}, // código de cada pergunta do Formulário Google: Tipo, Nome, WhatsApp, Pedido, Origem, Página
   instagram: 'https://www.instagram.com/imobiliaria_ph_conecta_imoveis/',
   email: '', // escreva aqui o e-mail que deve aparecer no Contato e na Privacidade
   imoveis: [
@@ -75,6 +76,9 @@ window.PH = {
       resumo: 'Aluguel, quarto, sala e varanda', fotos: ['capa-kitnet'], insta: 'reel/DgAmf_RCux8/',
       itens: ['Quarto e sala', 'Cozinha com balcão americano', 'Lavanderia e área de serviço', 'Varanda coberta', 'Uma unidade anunciada', 'Confirme a disponibilidade'] }
   ],
+  /* Contador de visitas reais. Só aparece na página inicial quando o total chegar ao mínimo.
+     O número vem do robô do Google. Nunca escreva aqui um total inventado. */
+  contador: null, // para ligar: { minimo: 1000 }. Precisa do robô do Google, que ainda não tem permissão
   depoimentos: [],
 
   /* Publicidade paga ou parceria: só entra com contrato assinado. Sai do site sozinha depois da data "ate".
