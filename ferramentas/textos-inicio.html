@@ -40,10 +40,11 @@
   </div>
   <form class="f" data-nome="contato" data-abre="Olá, Paulo Henrique! Vim pelo site.">
     <label>Seu nome<input name="Nome" autocomplete="name" required></label>
+    <label>Seu WhatsApp com DDD<input name="WhatsApp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(63) 99999-9999" pattern="[0-9+\(\)\s.\-]{10,20}" title="Número com DDD. Ex.: (63) 99999-9999" required></label>
     <label>Eu quero<select name="Eu quero"><option>Comprar um imóvel</option><option>Ser avisado quando chegar um imóvel assim</option><option>Alugar</option><option>Marcar uma visita</option><option>Outro assunto</option></select></label>
     <label>Conte um pouco mais<textarea name="Mensagem" rows="3" placeholder="Cidade, tipo de imóvel, valor, prazo..."></textarea></label>
-    <label class="ok"><input type="checkbox" required><span>Autorizo o uso destes dados só para este atendimento. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
-    <button class="bt ouro">Enviar pelo WhatsApp</button><div class="pronta" role="status"></div>
+    <label class="ok"><input type="checkbox" required><span>Autorizo guardar e usar estes dados só para este atendimento. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
+    <button class="bt ouro">Enviar pedido</button><div class="pronta" role="status"></div>
   </form>
 </div></section><!--/contato-->
 <!--anuncie--><div class="meio dois" style="align-items:start">
@@ -60,6 +61,7 @@
     <h3>Cadastrar imóvel</h3>
     <p style="font-size:15px">Leva uns 2 minutos. Se não souber algo, escreva "não sei". Eu ajudo você depois.</p>
     <label>Seu nome<input name="Nome" autocomplete="name" required></label>
+    <label>Seu WhatsApp com DDD<input name="WhatsApp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(63) 99999-9999" pattern="[0-9+\(\)\s.\-]{10,20}" title="Número com DDD. Ex.: (63) 99999-9999" required></label>
     <label>Nome completo dos donos<input name="Donos" placeholder="Se for só você, escreva: eu mesmo" required></label>
     <label>Todos os donos estão de acordo?<select name="Todos os donos de acordo" required><option value="">Escolha</option><option>Sim</option><option>Ainda não</option><option>Não sei</option></select></label>
     <label>O que você quer fazer?<select name="Quero"><option>Vender</option><option>Alugar</option><option>Vender ou alugar</option><option>Temporada, tipo Airbnb</option></select></label>
@@ -74,27 +76,30 @@
     <label>Quanto você quer pedir? (opcional)<input name="Valor pretendido" placeholder="Ex.: R$ 250 mil"></label>
     <label>O que o imóvel tem de bom? (opcional)<textarea name="Destaques" rows="3" placeholder="Ex.: 3 quartos, quintal, poço, córrego, energia, curral"></textarea></label>
     <input type="hidden" name="Próximo passo" value="vou enviar por aqui as fotos, os documentos e o que faltar.">
-    <label class="ok"><input type="checkbox" required><span>Sou dono ou tenho autorização, e aceito o uso destes dados só para este atendimento. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
-    <button class="bt ouro">Enviar pelo WhatsApp</button><div class="pronta" role="status"></div>
+    <label class="ok"><input type="checkbox" required><span>Sou dono ou tenho autorização, e aceito que estes dados sejam guardados e usados só para este atendimento. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
+    <button class="bt ouro">Enviar pedido</button><div class="pronta" role="status"></div>
   </form>
 </div><!--/anuncie-->
 <!--parceiros--><div class="meio dois" style="align-items:start">
-  <form class="f" data-nome="parceiro" data-abre="Olá, Paulo Henrique! Quero ser parceiro da PH Conecta.">
+  <form class="f" id="cadastro" data-nome="parceiro" data-abre="Olá, Paulo Henrique! Quero ser parceiro da PH Conecta.">
     <h3>Quero ser parceiro</h3>
-    <label>Eu sou<select name="Perfil" id="p-perfil"><option>Corretor de imóveis</option><option>Imobiliária</option><option>Portal ou plataforma</option><option>Empresa que quer anunciar no site</option><option>Advogado, contador ou engenheiro</option></select></label>
+    <label>Eu sou<select name="Perfil" id="p-perfil"><option value="Corretor de imóveis">Corretor de imóveis</option><option value="Imobiliária">Imobiliária</option><option value="Incorporadora">Incorporadora</option><option value="Construtora">Construtora</option><option value="Indicador de clientes">Indicador de clientes</option><option value="Empresa que quer anunciar">Empresa que quer anunciar no site</option><option value="Portal ou plataforma">Portal ou plataforma</option><option value="Advogado, contador, arquiteto ou engenheiro">Advogado, contador, arquiteto ou engenheiro</option></select></label>
     <div class="par"><label>Nome<input name="Nome" autocomplete="name" required></label><label>Cidade<input name="Cidade" required></label></div>
+    <label>Seu WhatsApp com DDD<input name="WhatsApp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(63) 99999-9999" pattern="[0-9+\(\)\s.\-]{10,20}" title="Número com DDD. Ex.: (63) 99999-9999" required></label>
     <label id="p-creci">Número do CRECI<input name="CRECI" required></label>
     <label>Como podemos trabalhar juntos?<textarea name="Proposta" rows="3" placeholder="Tenho comprador, tenho imóvel, quero divulgar..."></textarea></label>
-    <label class="ok"><input type="checkbox" required><span>Autorizo o uso destes dados só para tratar da parceria. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
-    <button class="bt ouro">Enviar pelo WhatsApp</button><div class="pronta" role="status"></div>
+    <label class="ok"><input type="checkbox" required><span>Autorizo guardar e usar estes dados só para tratar da parceria. Veja a <a href="@/privacidade.html">privacidade</a>.</span></label>
+    <button class="bt ouro">Enviar pedido</button><div class="pronta" role="status"></div>
   </form>
   <div>
-    <h2>Quem caminha junto</h2>
-    <ul class="portas">
-      <li><b>Corretores e imobiliárias.</b> Você traz o comprador ou o imóvel, e dividimos o trabalho.</li>
-      <li><b>Portais e plataformas.</b> Integração dos anúncios, depois de aprovada.</li>
-      <li><b>Empresas.</b> Espaço para anunciar serviços ligados à casa e ao campo.</li>
-      <li><b>Advogados, contadores e engenheiros.</b> Avaliação e perícia para os seus clientes.</li>
-    </ul>
+    <h2>Escolha a sua porta</h2>
+    <div class="links" style="margin-top:20px">
+      <a href="?perfil=incorporadora#cadastro"><b>Incorporadoras</b><span>Divulgação e venda de empreendimentos com registro de incorporação no cartório.</span><i>Entrar</i></a>
+      <a href="?perfil=construtora#cadastro"><b>Construtoras</b><span>Casas prontas, obras e terrenos para construir.</span><i>Entrar</i></a>
+      <a href="?perfil=imobiliaria#cadastro"><b>Imobiliárias</b><span>Você traz o comprador ou o imóvel, e dividimos o trabalho por escrito.</span><i>Entrar</i></a>
+      <a href="?perfil=corretor#cadastro"><b>Corretores</b><span>Parceria entre profissionais com CRECI ativo.</span><i>Entrar</i></a>
+      <a href="?perfil=indicador#cadastro"><b>Indicadores</b><span>Você indica quem quer comprar ou vender, com a autorização da pessoa. Visita, negociação e proposta ficam com corretor com CRECI.</span><i>Entrar</i></a>
+      <a href="?perfil=anunciar#cadastro"><b>Empresas que querem anunciar</b><span>Arquitetura, engenharia, energia solar, móveis e serviços para casa e campo.</span><i>Entrar</i></a>
+    </div>
   </div>
 </div><!--/parceiros-->
