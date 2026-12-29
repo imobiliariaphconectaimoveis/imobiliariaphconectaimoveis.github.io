@@ -163,7 +163,7 @@ $('abrir').onclick = () => { const on = $('menu').classList.toggle('on'); $('abr
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('on')) { $('abrir').click(); $('abrir').focus(); } });
 $('menu').onclick = e => { if (e.target.closest('a')) { $('menu').classList.remove('on'); $('abrir').setAttribute('aria-expanded', false); } };
 $$('[data-zap]').forEach(a => { a.href = zap(comOrigem(a.dataset.zap)); a.target = '_blank'; a.rel = 'noopener'; });
-document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (a.dataset.anuncio) evento('clique_anunciante', { empresa: a.dataset.anuncio }); else if ('caixa' in a.dataset) evento('clique_simulador_caixa'); else if (a.href.includes('wa.me/')) evento('clique_whatsapp', { pagina: location.pathname }); else if (a.href.includes('whatsapp.com/channel')) evento('clique_canal', { canal: a.href }); });
+document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (a.dataset.anuncio) evento('clique_anunciante', { empresa: a.dataset.anuncio }); else if (a.dataset.rede) evento('clique_rede', { rede: a.dataset.rede }); else if ('caixa' in a.dataset) evento('clique_simulador_caixa'); else if (a.href.includes('wa.me/')) evento('clique_whatsapp', { pagina: location.pathname }); else if (a.href.includes('whatsapp.com/channel')) evento('clique_canal', { canal: a.href }); });
 $$('.filmes video').forEach(v => v.onplay = () => $$('.filmes video').forEach(o => o !== v && o.pause()));
 const filme = $('filme');
 if (filme) {
